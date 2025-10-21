@@ -1,0 +1,26 @@
+import requests
+
+# Настройки
+owner = "USERNAME"          # владелец репозитория
+repo = "REPOSITORY_NAME"    # название репозитория
+token = "YOUR_GITHUB_TOKEN" # ваш GitHub токен (если репозиторий приватный)
+
+url = f"https://api.github.com/repos/{owner}/{repo}/commits?per_page=1&page=1000000"
+
+headers = {
+    "Accept": "application/vnd.github+json",
+    "Authorization": f"Bearer {token}"  # если токен есть
+}
+
+# Получаем все коммиты (будем искать первый через сортировку)
+response = requests.get(f"https://api.github.com/repos/{owner}/{repo}/commits?per_page=1&sha=main", headers=headers)
+if response.status_code == 200:
+    commits = response.json()
+    first_commit = commits[-1]  # последний в списке — первый по времени
+    print("Первый коммит:")
+    print(f"SHA: {first_commit['sha']}")
+    print(f"Автор: {first_commit['commit']['author']['name']}")
+    print(f"Дата: {first_commit['commit']['author']['date']}")
+    print(f"Сообщение: {first_commit['commit']['message']}")
+else:
+    print("Ошибка:", response.status_code, response.text)
